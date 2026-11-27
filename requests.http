@@ -1,0 +1,29 @@
+### Registration
+POST http://localhost:8080/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "test@test.com",
+  "password": "lozinka123",
+  "username": "Test"
+}
+
+
+### Login
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "test@test.com",
+  "password": "lozinka123"
+}
+
+> {% client.global.set("token", response.body.accessToken); %}
+
+### my acc
+GET http://localhost:8080/api/account
+Authorization: Bearer {{token}}
+
+
+### no token
+GET http://localhost:8080/api/account
