@@ -2,11 +2,24 @@ package hr.algebra.dnd5e.server.controller;
 
 
 import hr.algebra.dnd5e.server.dto.*;
+import hr.algebra.dnd5e.server.model.Account;
 import hr.algebra.dnd5e.server.service.AuthService;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.security.web.context.SecurityContextRepository;
+import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -15,6 +28,7 @@ import org.springframework.web.bind.annotation.*;
 public class AuthController {
 
     private final AuthService authService;
+    private final SecurityContextRepository securityContextRepository = new HttpSessionSecurityContextRepository();
 
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
@@ -38,5 +52,31 @@ public class AuthController {
         return authService.refresh(request);
     }
 
+
+    @PostMapping ("web/login")
+    public AccountResponse webLogin(@Valid @RequestBody LoginRequest loginRequest,
+                                    HttpServletRequest request, HttpServletResponse response){
+        Account account = authService.checkCredentials(loginRequest);
+
+        HttpSession oldSession = request.getSession(false);
+        if(oldSession != null){
+            oldSession.invalidate();
+        }
+
+        UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(
+                account.getId(), null, List.of(new SimpleGrantedAuthority("ROLE_" + account.getRole())));
+
+        SecurityContext context = SecurityContextHolder.createEmptyContext();
+        context.setAuthentication(auth);
+        SecurityContextHolder.setContext(context);
+        securityContextRepository.saveContext(context, request, response);
+
+        return new AccountResponse(account.getId(), account.getEmail(), account.getUsername());
+    }
+
+    @GetMapping ("/csrf")
+    public CsrfToken csrf(CsrfToken token){
+        return token;
+    }
 
 }

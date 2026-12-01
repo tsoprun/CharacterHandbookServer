@@ -27,3 +27,30 @@ Authorization: Bearer {{token}}
 
 ### no token
 GET http://localhost:8080/api/account
+
+##################################################################
+
+### Web login
+POST http://localhost:8080/api/auth/web/login
+Content-Type: application/json
+
+{
+  "email": "test@test.com",
+  "password": "lozinka123"
+}
+
+### Web - my acc, no token, cookies
+GET http://localhost:8080/api/account
+
+### Web - CSRF token
+GET http://localhost:8080/api/auth/csrf
+
+> {% client.global.set("csrf", response.body.token); %}
+
+### Web - logout
+POST http://localhost:8080/api/auth/web/logout
+X-XSRF-TOKEN: {{csrf}}
+
+
+### Web - my acc after logout
+GET http://localhost:8080/api/account

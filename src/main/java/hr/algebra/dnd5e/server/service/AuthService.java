@@ -54,7 +54,7 @@ public class AuthService {
         return new TokenResponse(jwtService.generateToken(account), refreshTokenService.create(account));
     }
 
-    private Account checkCredentials(LoginRequest request) {
+    public Account checkCredentials(LoginRequest request) {
         return accountRepository.findByEmail(request.email())
                 .filter(account -> passwordEncoder.matches(request.password(), account.getPasswordHash()))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid credentials"));
