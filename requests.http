@@ -54,3 +54,14 @@ X-XSRF-TOKEN: {{csrf}}
 
 ### Web - my acc after logout
 GET http://localhost:8080/api/account
+
+
+### Regiistration exception test
+POST http://localhost:8080/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "nije-email",
+  "password": "kratka",
+  "username": ""
+}

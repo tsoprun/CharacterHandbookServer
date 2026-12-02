@@ -35,8 +35,8 @@ public class SecurityConfig {
                         .ignoringRequestMatchers(request -> request.getHeader(HttpHeaders.AUTHORIZATION) != null))
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/**", "/error").permitAll()
-                        .anyRequest().authenticated())
+                        .requestMatchers("/api/auth/**", "/error")
+                        .permitAll().anyRequest().authenticated())
                 .exceptionHandling(e ->e.authenticationEntryPoint(
                         new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
                 .logout(logout->logout
