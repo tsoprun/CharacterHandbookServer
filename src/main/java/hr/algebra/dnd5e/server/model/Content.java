@@ -5,6 +5,8 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
 
 @Entity
 @Table(name = "Content")
@@ -43,6 +45,12 @@ public class Content {
 
     @Column(name = "updatedAt")
     private LocalDateTime updatedAt;
+
+    @PrePersist
+    @PreUpdate
+    void updateCurrentTime() {
+        updatedAt = LocalDateTime.now(ZoneId.of("Europe/Zagreb"));
+    }
 
 
 
