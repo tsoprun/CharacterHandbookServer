@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 public interface ContentRepository extends JpaRepository <Content, Integer> {
@@ -14,5 +15,7 @@ public interface ContentRepository extends JpaRepository <Content, Integer> {
 
     @Query("select c.contentKey from Content c where c.sourceKey = :source")
     Set<String> findKeysBySource(String source);
+
+    Optional<Content>findByAccountIdAndSourceKeyAndContentKey(Integer accountId, String sourceKey, String contentKey);
 
 }
