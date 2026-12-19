@@ -70,3 +70,69 @@ Content-Type: application/json
 
 GET http://localhost:8080/api/content?type=Spell
 Authorization: Bearer {{token}}
+
+
+############################
+### Login
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "test@test.com",
+  "password": "lozinka123"
+}
+
+> {% client.global.set("token", response.body.accessToken); %}
+
+
+
+### Char- save from A
+PUT http://localhost:8080/api/characters/char-1
+Authorization: Bearer {{token}}
+X-Device-Id: deviceA
+Content-Type: application/json
+
+{
+  "name": "Ezro",
+  "race": "High Elf",
+  "characterClass": "Rogue",
+  "level": 5,
+  "data": {"abilities": {"dex": 18}}
+}
+
+### Char-save from B, 409
+PUT http://localhost:8080/api/characters/char-1
+Authorization: Bearer {{token}}
+X-Device-Id: deviceB
+Content-Type: application/json
+
+{
+  "name": "Ezro",
+  "race": "High Elf",
+  "characterClass": "Rogue",
+  "level": 6,
+  "data": {}
+}
+
+### Char-activate on B
+POST http://localhost:8080/api/characters/char-1/activate
+Authorization: Bearer {{token}}
+X-Device-Id: deviceB
+
+### Char-save from B, ok now
+PUT http://localhost:8080/api/characters/char-1
+Authorization: Bearer {{token}}
+X-Device-Id: deviceB
+Content-Type: application/json
+
+{
+  "name": "Ezro",
+  "race": "High Elf",
+  "characterClass": "Rogue",
+  "level": 6,
+  "data": {"abilities": {"dex": 18}}
+}
+
+### Char-list
+GET http://localhost:8080/api/characters
+Authorization: Bearer {{token}}

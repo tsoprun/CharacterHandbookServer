@@ -1,0 +1,82 @@
+package hr.algebra.dnd5e.server.service;
+
+import hr.algebra.dnd5e.server.dto.CharacterRequest;
+import hr.algebra.dnd5e.server.dto.CharacterResponse;
+import hr.algebra.dnd5e.server.dto.CharacterSummary;
+import hr.algebra.dnd5e.server.model.GameCharacter;
+import hr.algebra.dnd5e.server.repository.AccountRepository;
+import hr.algebra.dnd5e.server.repository.CharacterRepository;
+import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.util.List;
+
+
+@Service
+@RequiredArgsConstructor
+public class CharacterService {
+
+    private final CharacterRepository characterRepository;
+    private final AccountRepository accountRepository;
+
+    public List<CharacterSummary>getAll(Integer accountId){
+        return characterRepository.findByAccountId(accountId).stream()
+                .map(c -> new CharacterSummary(
+                        c.getCharacterKey(), c.getName(),c.getRace(),c.getCharacterClass(),
+                        c.getLevel(), c.getImageName(), c.getActiveDevice(), c.getUpdatedAt()
+                )).toList();
+    }
+
+    public CharacterResponse get(Integer accountId, String key){
+        return toResponse(find(accountId, key));
+    }
+
+    @Transactional
+    public CharacterResponse save(Integer accountId, String key, String deviceId, CharacterRequest request){
+        GameCharacter character = characterRepository.findByAccountIdAndCharacterKey(accountId, key)
+                .orElseGet(() -> {
+                    GameCharacter c = new GameCharacter();
+                    c.setAccount(accountRepository.getReferenceById(accountId));
+                    c.setCharacterKey(key);
+                    c.setActiveDevice(deviceId);
+                    return c;
+                });
+        if(!deviceId.equals(character.getActiveDevice())){
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Device already in use");
+        }
+
+        character.setName(request.name());
+        character.setRace(request.race());
+        character.setCharacterClass(request.characterClass());
+        character.setLevel(request.level());
+        character.setData(request.data().toString());
+
+        return toResponse(characterRepository.save(character));
+    }
+
+    @Transactional
+    public CharacterResponse activate (Integer accountId, String key, String deviceId){
+        GameCharacter character = find(accountId, key);
+        character.setActiveDevice(deviceId);
+        return toResponse(character);
+    }
+
+    @Transactional public void delete(Integer accountId, String key){
+        characterRepository.delete(find(accountId, key));
+    }
+
+    private GameCharacter find(Integer accountId, String key){
+        return characterRepository.findByAccountIdAndCharacterKey(accountId, key)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Character not found"));
+    }
+
+    private CharacterResponse toResponse(GameCharacter c){
+        return new CharacterResponse(
+                c.getCharacterKey(), c.getName(), c.getRace(), c.getCharacterClass(),
+                c.getData(), c.getImageName(), c.getActiveDevice(), c.getUpdatedAt()
+        );
+    }
+}
