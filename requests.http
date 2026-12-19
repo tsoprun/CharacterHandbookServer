@@ -136,3 +136,80 @@ Content-Type: application/json
 ### Char-list
 GET http://localhost:8080/api/characters
 Authorization: Bearer {{token}}
+
+
+###################################################
+
+### Login player
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "test@test.com",
+  "password": "lozinka123"
+}
+
+> {% client.global.set("token2", response.body.accessToken); %}
+
+### Camp-create -> #GM
+POST http://localhost:8080/api/campaigns
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Loheran"
+}
+
+> {%
+    client.global.set("campId", response.body.id);
+    client.global.set("joinCode", response.body.joinCode);
+%}
+
+### Camp-join -> #player
+POST http://localhost:8080/api/campaigns/join
+Authorization: Bearer {{token2}}
+Content-Type: application/json
+
+{
+  "code": "{{joinCode}}"
+}
+
+### Camp-join again, 409
+POST http://localhost:8080/api/campaigns/join
+Authorization: Bearer {{token2}}
+Content-Type: application/json
+
+{
+  "code": "{{joinCode}}"
+}
+
+### Camp-wrong code, 404
+POST http://localhost:8080/api/campaigns/join
+Authorization: Bearer {{token2}}
+Content-Type: application/json
+
+{
+  "code": "XXXXXX"
+}
+
+### Camp-my campaigns -> #GM
+GET http://localhost:8080/api/campaigns
+Authorization: Bearer {{token}}
+
+### Camp - details -> #player, no code
+GET http://localhost:8080/api/campaigns/{{campId}}
+Authorization: Bearer {{token2}}
+
+
+
+### Player - my acc
+GET http://localhost:8080/api/account
+Authorization: Bearer {{token2}}
+
+> {% client.global.set("playerId", response.body.id); %}
+
+
+### Camp - player leaves
+DELETE http://localhost:8080/api/campaigns/{{campId}}/members/{{playerId}}
+Authorization: Bearer {{token2}}
+
