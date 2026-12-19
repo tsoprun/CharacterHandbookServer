@@ -1,7 +1,11 @@
 package hr.algebra.dnd5e.server.controller;
 
 
-import hr.algebra.dnd5e.server.dto.*;
+import hr.algebra.dnd5e.server.dto.account.AccountResponse;
+import hr.algebra.dnd5e.server.dto.auth.LoginRequest;
+import hr.algebra.dnd5e.server.dto.auth.RefreshRequest;
+import hr.algebra.dnd5e.server.dto.auth.RegisterRequest;
+import hr.algebra.dnd5e.server.dto.auth.TokenResponse;
 import hr.algebra.dnd5e.server.model.Account;
 import hr.algebra.dnd5e.server.service.AuthService;
 import jakarta.servlet.http.HttpServletRequest;

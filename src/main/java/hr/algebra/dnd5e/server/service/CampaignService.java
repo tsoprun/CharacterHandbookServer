@@ -1,13 +1,12 @@
 package hr.algebra.dnd5e.server.service;
 
-import hr.algebra.dnd5e.server.dto.*;
+import hr.algebra.dnd5e.server.dto.campaign.*;
 import hr.algebra.dnd5e.server.model.Campaign;
 import hr.algebra.dnd5e.server.model.CampaignMember;
 import hr.algebra.dnd5e.server.repository.AccountRepository;
 import hr.algebra.dnd5e.server.repository.CampaignMemberRepository;
 import hr.algebra.dnd5e.server.repository.CampaignRepository;
 import jakarta.transaction.Transactional;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -42,7 +41,7 @@ public class CampaignService {
 
 
     @Transactional
-    public CampaignResponse join(Integer accountId, JoinRequest request){
+    public CampaignResponse join(Integer accountId, CampaignJoinRequest request){
         Campaign campaign = campaignRepository.findByJoinCode(request.code().trim().toUpperCase())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Campaign not found"));
 

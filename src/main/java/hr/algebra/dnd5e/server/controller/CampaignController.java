@@ -1,13 +1,12 @@
 package hr.algebra.dnd5e.server.controller;
 
 
-import hr.algebra.dnd5e.server.dto.CampaignRequest;
-import hr.algebra.dnd5e.server.dto.CampaignResponse;
-import hr.algebra.dnd5e.server.dto.CampaignSummary;
-import hr.algebra.dnd5e.server.dto.JoinRequest;
+import hr.algebra.dnd5e.server.dto.campaign.CampaignRequest;
+import hr.algebra.dnd5e.server.dto.campaign.CampaignResponse;
+import hr.algebra.dnd5e.server.dto.campaign.CampaignSummary;
+import hr.algebra.dnd5e.server.dto.campaign.CampaignJoinRequest;
 import hr.algebra.dnd5e.server.service.CampaignService;
 import jakarta.validation.Valid;
-import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -31,7 +30,7 @@ public class CampaignController {
 
     @PostMapping("/join")
     public CampaignResponse join(@AuthenticationPrincipal Integer accountId,
-                                 @Valid @RequestBody JoinRequest request) {
+                                 @Valid @RequestBody CampaignJoinRequest request) {
         return campaignService.join(accountId, request);
     }
 

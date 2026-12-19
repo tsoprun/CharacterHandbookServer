@@ -1,4 +1,4 @@
-package hr.algebra.dnd5e.server.dto;
+package hr.algebra.dnd5e.server.dto.content;
 
 import com.fasterxml.jackson.annotation.JsonRawValue;
 

@@ -1,4 +1,4 @@
-package hr.algebra.dnd5e.server.dto;
+package hr.algebra.dnd5e.server.dto.content;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;

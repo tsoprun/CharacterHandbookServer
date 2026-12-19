@@ -1,12 +1,11 @@
 package hr.algebra.dnd5e.server.service;
 
-import hr.algebra.dnd5e.server.dto.AccountResponse;
+import hr.algebra.dnd5e.server.dto.account.AccountResponse;
 import hr.algebra.dnd5e.server.model.Account;
 import hr.algebra.dnd5e.server.repository.AccountRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service

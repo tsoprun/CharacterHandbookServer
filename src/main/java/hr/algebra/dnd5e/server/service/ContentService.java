@@ -1,8 +1,7 @@
 package hr.algebra.dnd5e.server.service;
 
-import hr.algebra.dnd5e.server.dto.AccountResponse;
-import hr.algebra.dnd5e.server.dto.ContentRequest;
-import hr.algebra.dnd5e.server.dto.ContentResponse;
+import hr.algebra.dnd5e.server.dto.content.ContentRequest;
+import hr.algebra.dnd5e.server.dto.content.ContentResponse;
 import hr.algebra.dnd5e.server.model.Content;
 import hr.algebra.dnd5e.server.model.ContentType;
 import hr.algebra.dnd5e.server.repository.AccountRepository;

@@ -1,6 +1,6 @@
 package hr.algebra.dnd5e.server.controller;
 
-import hr.algebra.dnd5e.server.dto.AccountResponse;
+import hr.algebra.dnd5e.server.dto.account.AccountResponse;
 import hr.algebra.dnd5e.server.service.AccountService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;

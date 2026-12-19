@@ -1,9 +1,9 @@
 package hr.algebra.dnd5e.server.controller;
 
 
-import hr.algebra.dnd5e.server.dto.CharacterRequest;
-import hr.algebra.dnd5e.server.dto.CharacterResponse;
-import hr.algebra.dnd5e.server.dto.CharacterSummary;
+import hr.algebra.dnd5e.server.dto.character.CharacterRequest;
+import hr.algebra.dnd5e.server.dto.character.CharacterResponse;
+import hr.algebra.dnd5e.server.dto.character.CharacterSummary;
 import hr.algebra.dnd5e.server.service.CharacterService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
