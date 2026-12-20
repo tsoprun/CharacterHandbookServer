@@ -1,0 +1,81 @@
+
+### login gm
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{"email": "test@test.com",
+  "password": "lozinka123"}
+
+> {% client.global.set("token", response.body.accessToken); %}
+
+### register player
+POST http://localhost:8080/api/auth/register
+Content-Type: application/json
+
+{"email": "player@test.com",
+  "password": "lozinka123",
+  "username": "Player"}
+
+### login player
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{"email": "player@test.com",
+  "password": "lozinka123"}
+
+> {% client.global.set("token2", response.body.accessToken); %}
+
+### new campaign
+POST http://localhost:8080/api/campaigns
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"name": "Loheran"}
+
+> {%
+    client.global.set("campId", response.body.id);
+    client.global.set("joinCode", response.body.joinCode);
+%}
+
+### join
+POST http://localhost:8080/api/campaigns/join
+Authorization: Bearer {{token2}}
+Content-Type: application/json
+
+{"code": "{{joinCode}}"}
+
+### player char
+PUT http://localhost:8080/api/characters/player-char-1
+Authorization: Bearer {{token2}}
+X-Device-Id: device-P
+Content-Type: application/json
+
+{
+  "name": "Diggy",
+  "race": "Dwarf",
+  "characterClass": "Fighter",
+  "level": 3,
+  "data": {"hp": {"max": 30, "current": 25}, "abilities": {"str": 18}, "notes": "secret"}
+}
+
+### publish
+PUT http://localhost:8080/api/campaigns/{{campId}}/character
+Authorization: Bearer {{token2}}
+Content-Type: application/json
+
+{"characterKey": "player-char-1"}
+
+### hide hp, notes
+PUT http://localhost:8080/api/characters/player-char-1/hidden
+Authorization: Bearer {{token2}}
+Content-Type: application/json
+
+{"properties": ["hp", "notes"]}
+
+### chars as gm
+GET http://localhost:8080/api/campaigns/{{campId}}/characters
+Authorization: Bearer {{token}}
+
+### chars as player
+GET http://localhost:8080/api/campaigns/{{campId}}/characters
+Authorization: Bearer {{token2}}

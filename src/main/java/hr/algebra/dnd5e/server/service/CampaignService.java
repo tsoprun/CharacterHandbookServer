@@ -85,7 +85,7 @@ public class CampaignService {
 
     }
 
-    private Campaign findWithAccess(Integer campaignId, Integer accountId){
+    public Campaign findWithAccess(Integer campaignId, Integer accountId){
         Campaign campaign = campaignRepository.findById(campaignId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Campaign not found"));
 
