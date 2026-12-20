@@ -4,6 +4,7 @@ package hr.algebra.dnd5e.server.controller;
 import hr.algebra.dnd5e.server.dto.character.CharacterRequest;
 import hr.algebra.dnd5e.server.dto.character.CharacterResponse;
 import hr.algebra.dnd5e.server.dto.character.CharacterSummary;
+import hr.algebra.dnd5e.server.dto.character.HiddenRequest;
 import hr.algebra.dnd5e.server.service.CharacterService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -52,4 +53,20 @@ public class CharacterController {
                        @PathVariable String key){
         characterService.delete(accountId, key);
     }
+
+
+
+    @GetMapping("/{key}/hidden")
+    public List<String> getHidden(@AuthenticationPrincipal Integer accountId,
+                                 @PathVariable String key){
+        return characterService.getHidden(accountId, key);
+    }
+
+    @PutMapping("/{key}/hidden")
+    public List<String> setHidden (@AuthenticationPrincipal Integer accountId,
+                                   @PathVariable String key,
+                                   @Valid @RequestBody HiddenRequest request) {
+        return characterService.setHidden(accountId, key, request);
+    }
+
 }

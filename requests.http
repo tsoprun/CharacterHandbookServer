@@ -213,3 +213,30 @@ Authorization: Bearer {{token2}}
 DELETE http://localhost:8080/api/campaigns/{{campId}}/members/{{playerId}}
 Authorization: Bearer {{token2}}
 
+
+#####
+
+
+### Login
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "test@test.com",
+  "password": "lozinka123"
+}
+
+> {% client.global.set("token", response.body.accessToken); %}
+
+### Char - hide hp and spells
+PUT http://localhost:8080/api/characters/char-1/hidden
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "properties": ["hp", "spells"]
+}
+
+### Char - get hidden
+GET http://localhost:8080/api/characters/char-1/hidden
+Authorization: Bearer {{token}}

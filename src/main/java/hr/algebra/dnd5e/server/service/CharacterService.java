@@ -3,8 +3,11 @@ package hr.algebra.dnd5e.server.service;
 import hr.algebra.dnd5e.server.dto.character.CharacterRequest;
 import hr.algebra.dnd5e.server.dto.character.CharacterResponse;
 import hr.algebra.dnd5e.server.dto.character.CharacterSummary;
+import hr.algebra.dnd5e.server.dto.character.HiddenRequest;
+import hr.algebra.dnd5e.server.model.CharacterHidden;
 import hr.algebra.dnd5e.server.model.GameCharacter;
 import hr.algebra.dnd5e.server.repository.AccountRepository;
+import hr.algebra.dnd5e.server.repository.CharacterHiddenRepository;
 import hr.algebra.dnd5e.server.repository.CharacterRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -21,6 +24,7 @@ public class CharacterService {
 
     private final CharacterRepository characterRepository;
     private final AccountRepository accountRepository;
+    private final CharacterHiddenRepository characterHiddenRepository;
 
     public List<CharacterSummary>getAll(Integer accountId){
         return characterRepository.findByAccountId(accountId).stream()
@@ -79,4 +83,29 @@ public class CharacterService {
                 c.getData(), c.getImageName(), c.getActiveDevice(), c.getUpdatedAt()
         );
     }
+
+    @Transactional
+    public List<String>setHidden(Integer accountId, String key, HiddenRequest request) {
+        GameCharacter character = find(accountId, key);
+
+        characterHiddenRepository.deleteByCharacterId(character.getId());
+
+        List<String> properties = request.properties().stream().distinct().toList();
+        for (String property : properties) {
+            CharacterHidden hidden = new CharacterHidden();
+            hidden.setCharacter(character);
+            hidden.setProperty(property);
+            characterHiddenRepository.save(hidden);
+
+        }
+        return properties;
+    }
+
+    public List<String>getHidden(Integer accountId, String key){
+        GameCharacter character = find(accountId, key);
+        return characterHiddenRepository.findByCharacterId(character.getId()).stream()
+                .map(CharacterHidden::getProperty)
+                .toList();
+    }
+
 }
