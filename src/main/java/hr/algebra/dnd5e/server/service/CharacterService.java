@@ -7,6 +7,7 @@ import hr.algebra.dnd5e.server.dto.character.HiddenRequest;
 import hr.algebra.dnd5e.server.model.CharacterHidden;
 import hr.algebra.dnd5e.server.model.GameCharacter;
 import hr.algebra.dnd5e.server.repository.AccountRepository;
+import hr.algebra.dnd5e.server.repository.CampaignMemberRepository;
 import hr.algebra.dnd5e.server.repository.CharacterHiddenRepository;
 import hr.algebra.dnd5e.server.repository.CharacterRepository;
 import jakarta.transaction.Transactional;
@@ -25,6 +26,7 @@ public class CharacterService {
     private final CharacterRepository characterRepository;
     private final AccountRepository accountRepository;
     private final CharacterHiddenRepository characterHiddenRepository;
+    private final CampaignMemberRepository campaignMemberRepository;
 
     public List<CharacterSummary>getAll(Integer accountId){
         return characterRepository.findByAccountId(accountId).stream()
@@ -69,7 +71,11 @@ public class CharacterService {
     }
 
     @Transactional public void delete(Integer accountId, String key){
-        characterRepository.delete(find(accountId, key));
+        GameCharacter character = find(accountId, key);
+
+        characterHiddenRepository.deleteByCharacterId(character.getId());
+        campaignMemberRepository.clearCharacter(character.getId());
+        characterRepository.delete(character);
     }
 
     private GameCharacter find(Integer accountId, String key){
