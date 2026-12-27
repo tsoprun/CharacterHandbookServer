@@ -9,6 +9,7 @@ public record CharacterResponse(
         String name,
         String race,
         String characterClass,
+        Integer level,
         @JsonRawValue String data,
         String imageName,
         String activeDevice,

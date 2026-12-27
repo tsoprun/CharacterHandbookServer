@@ -97,7 +97,7 @@ public class CharacterService {
 
     private CharacterResponse toResponse(GameCharacter c){
         return new CharacterResponse(
-                c.getCharacterKey(), c.getName(), c.getRace(), c.getCharacterClass(),
+                c.getCharacterKey(), c.getName(), c.getRace(), c.getCharacterClass(), c.getLevel(),
                 c.getData(), c.getImageName(), c.getActiveDevice(), c.getUpdatedAt()
         );
     }
