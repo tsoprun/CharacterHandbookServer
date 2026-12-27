@@ -150,3 +150,24 @@ http://localhost:8080/api/content/custom/gm-spell
 ### events gm
 GET http://localhost:8080/api/campaigns/3/events
 Authorization: Bearer {{token}}
+
+
+
+######################
+### char image
+PUT http://localhost:8080/api/characters/player-char-1/image
+Authorization: Bearer {{token2}}
+Content-Type: multipart/form-data; boundary=boundary
+
+--boundary
+Content-Disposition: form-data; name="file"; filename="test.png"
+Content-Type: image/png
+
+< ./test.png
+--boundary--
+
+
+
+### get image
+GET http://localhost:8080/api/images/8a8b3255-3bd4-4901-b2af-ca26e9a06ac5.png
+Authorization: Bearer {{token2}}

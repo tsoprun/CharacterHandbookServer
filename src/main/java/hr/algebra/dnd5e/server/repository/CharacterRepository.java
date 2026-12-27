@@ -9,4 +9,5 @@ import java.util.Optional;
 public interface CharacterRepository extends JpaRepository<GameCharacter,Integer> {
     List<GameCharacter>findByAccountId(Integer accountId);
     Optional<GameCharacter> findByAccountIdAndCharacterKey(Integer accountId, String characterKey);
+
 }

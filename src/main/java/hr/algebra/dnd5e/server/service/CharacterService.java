@@ -12,12 +12,15 @@ import hr.algebra.dnd5e.server.repository.AccountRepository;
 import hr.algebra.dnd5e.server.repository.CampaignMemberRepository;
 import hr.algebra.dnd5e.server.repository.CharacterHiddenRepository;
 import hr.algebra.dnd5e.server.repository.CharacterRepository;
+import hr.algebra.dnd5e.server.storage.ImageStorage;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.awt.*;
 import java.util.List;
 
 
@@ -30,6 +33,7 @@ public class CharacterService {
     private final CharacterHiddenRepository characterHiddenRepository;
     private final CampaignMemberRepository campaignMemberRepository;
     private final CampaignEventService campaignEventService;
+    private final ImageStorage imageStorage;
 
     public List<CharacterSummary>getAll(Integer accountId){
         return characterRepository.findByAccountId(accountId).stream()
@@ -83,6 +87,7 @@ public class CharacterService {
         characterHiddenRepository.deleteByCharacterId(character.getId());
         campaignMemberRepository.clearCharacter(character.getId());
         characterRepository.delete(character);
+        imageStorage.delete(character.getImageName());
     }
 
     private GameCharacter find(Integer accountId, String key){
@@ -122,10 +127,24 @@ public class CharacterService {
                 .toList();
     }
 
+
+
+
     private void notifyCampaigns(GameCharacter character, String type) {
         for (CampaignMember member : campaignMemberRepository.findByCharacterId(character.getId())) {
             campaignEventService.send(member.getCampaign().getId(), new CampaignEvent(type, character.getCharacterKey()));
         }
     }
 
+    @Transactional
+    public CharacterResponse setImage(Integer accountId, String key, MultipartFile file){
+        GameCharacter character = find(accountId, key);
+
+        String oldImage = character.getImageName();
+        character.setImageName(imageStorage.save(file));
+        imageStorage.delete(oldImage);
+
+        notifyCampaigns(character, "character-updated");
+        return toResponse(character);
+    }
 }

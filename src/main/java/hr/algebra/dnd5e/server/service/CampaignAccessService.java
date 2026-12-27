@@ -30,4 +30,6 @@ public class CampaignAccessService {
     public boolean isGameMaster(Campaign campaign, Integer accountId) {
         return campaign.getGameMaster().getId().equals(accountId);
     }
+
+
 }

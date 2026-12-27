@@ -7,10 +7,12 @@ import hr.algebra.dnd5e.server.model.CampaignContent;
 import hr.algebra.dnd5e.server.model.Content;
 import hr.algebra.dnd5e.server.model.ContentType;
 import hr.algebra.dnd5e.server.repository.*;
+import hr.algebra.dnd5e.server.storage.ImageStorage;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 
@@ -27,6 +29,7 @@ public class ContentService {
     private final CampaignContentMemberRepository campaignContentMemberRepository;
     private final CampaignContentRepository campaignContentRepository;
     private final CampaignEventService campaignEventService;
+    private final ImageStorage imageStorage;
 
 
     public List<ContentResponse> getVisible(String type, Integer accountId){
@@ -78,6 +81,8 @@ public class ContentService {
         campaignContentRepository.deleteByContentId(content.getId());
         contentRepository.delete(content);
 
+        imageStorage.delete(content.getImageName());
+
     }
 
     private ContentResponse toResponse(Content c) {
@@ -89,4 +94,21 @@ public class ContentService {
                         c.getData(),
                         c.getImageName());
     }
+
+
+    @Transactional
+    public ContentResponse setImage(Integer accountId, String source, String key, MultipartFile file){
+        Content content = contentRepository.findByAccountIdAndSourceKeyAndContentKey(accountId, source, key)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Desn't exist"));
+
+        String oldImage = content.getImageName();
+        content.setImageName(imageStorage.save(file));
+        imageStorage.delete(oldImage);
+
+        for (CampaignContent share : campaignContentRepository.findByContentId(content.getId())) {
+            campaignEventService.send(share.getCampaign().getId(), new CampaignEvent("content-updated", content.getContentKey()));
+        }
+        return toResponse(content);
+    }
+
 }

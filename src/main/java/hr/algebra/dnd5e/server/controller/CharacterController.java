@@ -9,8 +9,10 @@ import hr.algebra.dnd5e.server.service.CharacterService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -67,6 +69,17 @@ public class CharacterController {
                                    @PathVariable String key,
                                    @Valid @RequestBody HiddenRequest request) {
         return characterService.setHidden(accountId, key, request);
+    }
+
+
+
+
+    @PutMapping(value="/{key}/image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public CharacterResponse setImage(@AuthenticationPrincipal Integer accountId,
+                                      @PathVariable String key,
+                                      @RequestPart("file") MultipartFile file
+                                      ){
+        return characterService.setImage(accountId, key, file);
     }
 
 }
