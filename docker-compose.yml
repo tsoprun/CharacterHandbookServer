@@ -1,13 +1,10 @@
 services:
-  db:
-    image: mcr.microsoft.com/mssql/server:2022-latest
-    environment:
-      ACCEPT_EULA: "Y"
-      MSSQL_SA_PASSWORD: "Lozinka123!"
+  app:
+    build: .
+    container_name: characterhandbook
+    restart: unless-stopped
+    env_file: .env
     ports:
-      - "1433:1433"
+      - "172.17.0.1:8083:8080"
     volumes:
-      - dbdata:/var/opt/mssql
-
-volumes:
-  dbdata:
+      - ./data/images:/app/data/images
