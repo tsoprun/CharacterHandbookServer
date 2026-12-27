@@ -27,6 +27,8 @@ public class CampaignService {
     private final AccountRepository accountRepository;
     private final SecureRandom random = new SecureRandom();
 
+    private final CampaignAccessService campaignAccessService;
+
     @Transactional
     public CampaignResponse create (Integer accountId, CampaignRequest request){
         Campaign campaign = new Campaign();
@@ -45,7 +47,7 @@ public class CampaignService {
         Campaign campaign = campaignRepository.findByJoinCode(request.code().trim().toUpperCase())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Campaign not found"));
 
-        if (isGameMaster(campaign, accountId) || campaignMemberRepository.existsByCampaignIdAndAccountId(campaign.getId(),accountId)){
+        if (campaignAccessService.isGameMaster(campaign, accountId) || campaignMemberRepository.existsByCampaignIdAndAccountId(campaign.getId(),accountId)){
             throw new ResponseStatusException(HttpStatus.CONFLICT, "You are already a member of this campaign");
         }
 
@@ -63,20 +65,20 @@ public class CampaignService {
                         c.getId(),
                         c.getName(),
                         c.getGameMaster().getUsername(),
-                        isGameMaster(c, accountId)
+                        campaignAccessService.isGameMaster(c, accountId)
                 )).toList();
     }
 
     public CampaignResponse get(Integer accountId, Integer campaignId){
-        Campaign campaign=findWithAccess(campaignId, accountId);
+        Campaign campaign= campaignAccessService.findWithAccess(campaignId, accountId);
         return toResponse(campaign, accountId);
     }
 
     @Transactional
     public void removeMember(Integer accountId, Integer campaignId, Integer memberAccountId){
-        Campaign campaign = findWithAccess(campaignId, accountId);
+        Campaign campaign = campaignAccessService.findWithAccess(campaignId, accountId);
 
-        if(!isGameMaster(campaign,accountId) && !accountId.equals(memberAccountId)) {
+        if(!campaignAccessService.isGameMaster(campaign,accountId) && !accountId.equals(memberAccountId)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You are not a GM of this campaign");
         }
             CampaignMember member = campaignMemberRepository.findByCampaignIdAndAccountId(campaignId, memberAccountId)
@@ -85,23 +87,9 @@ public class CampaignService {
 
     }
 
-    public Campaign findWithAccess(Integer campaignId, Integer accountId){
-        Campaign campaign = campaignRepository.findById(campaignId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Campaign not found"));
-
-        if(!isGameMaster(campaign,accountId) && !campaignMemberRepository.existsByCampaignIdAndAccountId(campaignId, accountId)){
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Campagin not found");
-        }
-        return campaign;
-    }
-
-    private boolean isGameMaster(Campaign campaign, Integer accountId) {
-            return campaign.getGameMaster().getId().equals(accountId);
-    }
-
 
     private CampaignResponse toResponse(Campaign campaign, Integer accountId) {
-        boolean gm = isGameMaster(campaign, accountId);
+        boolean gm = campaignAccessService.isGameMaster(campaign, accountId);
 
         List<MemberResponse>members = campaignMemberRepository.findByCampaignId(campaign.getId()).stream()
                 .map(m->new MemberResponse(

@@ -32,6 +32,8 @@ public class CampaignCharacterService {
     private final CharacterRepository characterRepository;
     private final ObjectMapper objectMapper;
 
+    private final CampaignAccessService campaignAccessService;
+
     @Transactional
     public void publish(Integer accountId,Integer campaignId, CampaignCharacterPublishRequest request){
         CampaignMember member = findMember(accountId, campaignId);
@@ -49,7 +51,7 @@ public class CampaignCharacterService {
     }
 
     public List<CampaignCharacterResponse>getAll(Integer accountId, Integer campaignId){
-        campaignService.findWithAccess( campaignId,accountId);
+        campaignAccessService.findWithAccess( campaignId,accountId);
 
         return campaignMemberRepository.findByCampaignId(campaignId).stream()
                 .filter(m->m.getCharacter() != null)

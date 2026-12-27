@@ -13,7 +13,7 @@ public class ContentType {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name="IDContentType")
-    private Integer Id;
+    private Integer id;
 
     @Column(name="Name")
     private String name;

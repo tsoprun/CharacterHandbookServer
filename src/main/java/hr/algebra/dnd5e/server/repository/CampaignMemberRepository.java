@@ -11,4 +11,7 @@ public interface CampaignMemberRepository extends JpaRepository<CampaignMember, 
     Optional<CampaignMember> findByCampaignIdAndAccountId(Integer campaignId, Integer accountId);
     boolean existsByCampaignIdAndAccountId(Integer campaignId, Integer accountId);
 
+
+
+
 }

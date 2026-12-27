@@ -1,0 +1,1 @@
+alter table CampaignContent add SharedWithAll bit not null default 1;

@@ -18,7 +18,7 @@ public class Content {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name="IDContent")
-    private Integer Id;
+    private Integer id;
 
     @Column(name= "ContentKey")
     private String contentKey;

@@ -79,3 +79,63 @@ Authorization: Bearer {{token}}
 ### chars as player
 GET http://localhost:8080/api/campaigns/{{campId}}/characters
 Authorization: Bearer {{token2}}
+
+
+
+#####################SHARING#####################
+### login gm
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{"email": "test@test.com",
+  "password": "lozinka123"}
+
+> {% client.global.set("token", response.body.accessToken); %}
+
+### login player
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{"email": "player@test.com",
+  "password": "lozinka123"}
+
+> {% client.global.set("token2", response.body.accessToken); %}
+
+
+
+### gm spell
+PUT http://localhost:8080/api/content/custom/gm-spell
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"type": "Spell", "name": "GM spell", "data": {"level": 1, "desc": ["Test."]}}
+
+####http://localhost:8080/api/campaigns/{{campId}}/content
+### share gm spell with all
+PUT http://localhost:8080/api/campaigns/3/content
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"source": "custom", "key": "gm-spell", "sharedWithAll": true}
+
+### player sees it
+GET http://localhost:8080/api/campaigns/3/content
+Authorization: Bearer {{token2}}
+
+### player spell
+PUT http://localhost:8080/api/content/custom/player-spell
+Authorization: Bearer {{token2}}
+Content-Type: application/json
+
+{"type": "Spell", "name": "Player spell", "data": {"level": 2}}
+
+### share without members, 400
+PUT http://localhost:8080/api/campaigns/3/content
+Authorization: Bearer {{token2}}
+Content-Type: application/json
+
+{"source": "custom", "key": "player-spell", "sharedWithAll": false, "memberIds": []}
+
+### delete shared spell, 409
+DELETE http://localhost:8080/api/content/custom/gm-spell
+Authorization: Bearer {{token}}

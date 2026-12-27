@@ -1,13 +1,13 @@
 package hr.algebra.dnd5e.server.controller;
 
+import hr.algebra.dnd5e.server.dto.content.ContentRequest;
 import hr.algebra.dnd5e.server.dto.content.ContentResponse;
 import hr.algebra.dnd5e.server.service.ContentService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -23,4 +23,21 @@ public class ContentController {
                                         @AuthenticationPrincipal Integer accountId){
         return contentService.getVisible(type, accountId);
     }
+
+    @PutMapping("{source}/{key}")
+    public ContentResponse save (@AuthenticationPrincipal Integer accountId,
+                                 @PathVariable String source,
+                                 @PathVariable String key,
+                                 @Valid @RequestBody ContentRequest request) {
+        return contentService.save(accountId, source, key, request);
+    }
+
+    @DeleteMapping("/{source}/{key}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@AuthenticationPrincipal Integer accountId,
+                       @PathVariable String source,
+                       @PathVariable String key){
+        contentService.delete(accountId,source,key);
+        }
+
 }

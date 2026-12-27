@@ -4,9 +4,7 @@ import hr.algebra.dnd5e.server.dto.content.ContentRequest;
 import hr.algebra.dnd5e.server.dto.content.ContentResponse;
 import hr.algebra.dnd5e.server.model.Content;
 import hr.algebra.dnd5e.server.model.ContentType;
-import hr.algebra.dnd5e.server.repository.AccountRepository;
-import hr.algebra.dnd5e.server.repository.ContentRepository;
-import hr.algebra.dnd5e.server.repository.ContentTypeRepository;
+import hr.algebra.dnd5e.server.repository.*;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -24,7 +22,8 @@ public class ContentService {
     private final ContentRepository contentRepository;
     private final ContentTypeRepository contentTypeRepository;
     private final AccountRepository accountRepository;
-
+    private final CampaignContentMemberRepository campaignContentMemberRepository;
+    private final CampaignContentRepository campaignContentRepository;
 
 
     public List<ContentResponse> getVisible(String type, Integer accountId){
@@ -61,6 +60,9 @@ public class ContentService {
     public void delete(Integer accountId, String source, String key) {
         Content content = contentRepository.findByAccountIdAndSourceKeyAndContentKey(accountId, source, key)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Desn't exist"));
+
+        campaignContentMemberRepository.deleteByContentId(content.getId());
+        campaignContentRepository.deleteByContentId(content.getId());
         contentRepository.delete(content);
 
     }
