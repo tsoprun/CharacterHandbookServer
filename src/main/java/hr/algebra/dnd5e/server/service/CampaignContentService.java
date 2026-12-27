@@ -1,6 +1,7 @@
 package hr.algebra.dnd5e.server.service;
 
 
+import hr.algebra.dnd5e.server.dto.campaign.CampaignEvent;
 import hr.algebra.dnd5e.server.dto.content.CampaignContentResponse;
 import hr.algebra.dnd5e.server.dto.content.CampaignContentShareRequest;
 import hr.algebra.dnd5e.server.dto.content.ContentRequest;
@@ -25,6 +26,7 @@ public class CampaignContentService {
     private final CampaignMemberRepository campaignMemberRepository;
     private final ContentRepository contentRepository;
     private final AccountRepository accountRepository;
+    private final CampaignEventService campaignEventService;
 
 
     @Transactional
@@ -74,6 +76,8 @@ public class CampaignContentService {
                 }
             }
         }
+
+        campaignEventService.send(campaignId, new CampaignEvent("content-shared", content.getContentKey()));
 
         return toResponse(share);
     }

@@ -28,6 +28,9 @@ public class CampaignService {
     private final SecureRandom random = new SecureRandom();
 
     private final CampaignAccessService campaignAccessService;
+    private final CampaignEventService campaignEventService;
+
+
 
     @Transactional
     public CampaignResponse create (Integer accountId, CampaignRequest request){
@@ -56,6 +59,8 @@ public class CampaignService {
         member.setAccount(accountRepository.getReferenceById(accountId));
         campaignMemberRepository.save(member);
 
+
+        campaignEventService.send(campaign.getId(), new CampaignEvent("member-joined", String.valueOf(accountId)));
         return toResponse(campaign, accountId);
     }
 
@@ -84,6 +89,8 @@ public class CampaignService {
             CampaignMember member = campaignMemberRepository.findByCampaignIdAndAccountId(campaignId, memberAccountId)
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Member not found"));
             campaignMemberRepository.delete(member);
+
+            campaignEventService.send(campaignId, new CampaignEvent("member-left", String.valueOf(memberAccountId)));
 
     }
 

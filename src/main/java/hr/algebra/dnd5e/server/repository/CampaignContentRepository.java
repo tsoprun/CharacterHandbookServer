@@ -29,4 +29,6 @@ public interface CampaignContentRepository extends JpaRepository<CampaignContent
     @Modifying
     @Query("delete from CampaignContent cc where cc.content.id = :contentId")
     void deleteByContentId(Integer contentId);
+
+    List<CampaignContent> findByContentId(Integer contentId);
 }

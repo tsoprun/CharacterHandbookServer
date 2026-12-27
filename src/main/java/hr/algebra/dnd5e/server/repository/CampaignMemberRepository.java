@@ -18,4 +18,7 @@ public interface CampaignMemberRepository extends JpaRepository<CampaignMember, 
     @Query("update CampaignMember m set m.character = null where m.character.id = :characterId")
     void clearCharacter(Integer characterId);
 
+
+    List<CampaignMember> findByCharacterId(Integer characterId);
+
 }

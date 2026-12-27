@@ -1,5 +1,6 @@
 package hr.algebra.dnd5e.server.service;
 
+import hr.algebra.dnd5e.server.dto.campaign.CampaignEvent;
 import hr.algebra.dnd5e.server.dto.campaign.character.CampaignCharacterPublishRequest;
 import hr.algebra.dnd5e.server.dto.campaign.character.CampaignCharacterResponse;
 import hr.algebra.dnd5e.server.model.Campaign;
@@ -33,6 +34,7 @@ public class CampaignCharacterService {
     private final ObjectMapper objectMapper;
 
     private final CampaignAccessService campaignAccessService;
+    private final CampaignEventService campaignEventService;
 
     @Transactional
     public void publish(Integer accountId,Integer campaignId, CampaignCharacterPublishRequest request){
@@ -41,12 +43,19 @@ public class CampaignCharacterService {
         GameCharacter character = characterRepository.findByAccountIdAndCharacterKey(accountId, request.characterKey())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Character not found"));
 
+
         member.setCharacter(character);
+
+        campaignEventService.send(campaignId, new CampaignEvent("character-published", character.getCharacterKey()));
     }
 
     @Transactional
-    public void remove(Integer accountId, Integer characterId){
-        CampaignMember member = findMember(accountId, characterId);
+    public void remove(Integer accountId, Integer campaignId){
+        CampaignMember member = findMember(accountId, campaignId);
+
+        if (member.getCharacter() != null) {
+            campaignEventService.send(campaignId, new CampaignEvent("character-removed", member.getCharacter().getCharacterKey()));
+        }
         member.setCharacter(null);
     }
 

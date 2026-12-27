@@ -1,9 +1,11 @@
 package hr.algebra.dnd5e.server.service;
 
+import hr.algebra.dnd5e.server.dto.campaign.CampaignEvent;
 import hr.algebra.dnd5e.server.dto.character.CharacterRequest;
 import hr.algebra.dnd5e.server.dto.character.CharacterResponse;
 import hr.algebra.dnd5e.server.dto.character.CharacterSummary;
 import hr.algebra.dnd5e.server.dto.character.HiddenRequest;
+import hr.algebra.dnd5e.server.model.CampaignMember;
 import hr.algebra.dnd5e.server.model.CharacterHidden;
 import hr.algebra.dnd5e.server.model.GameCharacter;
 import hr.algebra.dnd5e.server.repository.AccountRepository;
@@ -27,6 +29,7 @@ public class CharacterService {
     private final AccountRepository accountRepository;
     private final CharacterHiddenRepository characterHiddenRepository;
     private final CampaignMemberRepository campaignMemberRepository;
+    private final CampaignEventService campaignEventService;
 
     public List<CharacterSummary>getAll(Integer accountId){
         return characterRepository.findByAccountId(accountId).stream()
@@ -60,7 +63,9 @@ public class CharacterService {
         character.setLevel(request.level());
         character.setData(request.data().toString());
 
-        return toResponse(characterRepository.save(character));
+        GameCharacter saved = characterRepository.save(character);
+        notifyCampaigns(saved, "character-updated");
+        return toResponse(saved);
     }
 
     @Transactional
@@ -72,6 +77,8 @@ public class CharacterService {
 
     @Transactional public void delete(Integer accountId, String key){
         GameCharacter character = find(accountId, key);
+
+        notifyCampaigns(character, "character-removed");
 
         characterHiddenRepository.deleteByCharacterId(character.getId());
         campaignMemberRepository.clearCharacter(character.getId());
@@ -104,6 +111,7 @@ public class CharacterService {
             characterHiddenRepository.save(hidden);
 
         }
+        notifyCampaigns(character, "character-updated");
         return properties;
     }
 
@@ -112,6 +120,12 @@ public class CharacterService {
         return characterHiddenRepository.findByCharacterId(character.getId()).stream()
                 .map(CharacterHidden::getProperty)
                 .toList();
+    }
+
+    private void notifyCampaigns(GameCharacter character, String type) {
+        for (CampaignMember member : campaignMemberRepository.findByCharacterId(character.getId())) {
+            campaignEventService.send(member.getCampaign().getId(), new CampaignEvent(type, character.getCharacterKey()));
+        }
     }
 
 }
